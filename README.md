@@ -35,7 +35,7 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 
 ## The menu
 
-**Menu bar icon**: a clock with a check when all jobs are fine. A number shows how many loaded jobs last exited non-zero.
+**Menu bar icon**: a clock with a loop arrow when all jobs are fine. A number shows how many loaded jobs last exited non-zero.
 
 **One row per job**: `label · on/off · schedule · last exit`, for example `com.me.backup · on · daily 09:00 · exit 0`.
 

@@ -15,7 +15,7 @@ struct CronbarApp: App {
                 Label("\(store.failureCount)", systemImage: "clock.badge.exclamationmark")
                     .labelStyle(.titleAndIcon)
             } else {
-                Image(systemName: "clock.badge.checkmark")
+                Image(systemName: "clock.arrow.circlepath")
             }
         }
     }
