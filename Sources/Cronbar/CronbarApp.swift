@@ -93,18 +93,19 @@ struct JobActions: View {
 }
 
 extension JobStatus {
-    var colour: NSColor {
+    /// Palette symbols take one colour per layer; with one colour, the exclamation mark is drawn the same orange as its circle.
+    var paletteColours: [NSColor] {
         switch self {
-        case .on: .systemGreen
-        case .off: .systemRed
-        case .failing: .systemOrange
+        case .on: [.systemGreen]
+        case .off: [.systemRed]
+        case .failing: [.white, .systemOrange]
         }
     }
 
     /// Menus tint template images monochrome, so the dot must be a non-template image to keep its colour.
     var colouredImage: NSImage {
         let symbol = NSImage(systemSymbolName: systemImage, accessibilityDescription: rawValue)!
-        let image = symbol.withSymbolConfiguration(.init(paletteColors: [colour]))!
+        let image = symbol.withSymbolConfiguration(.init(paletteColors: paletteColours))!
         image.isTemplate = false
         return image
     }
