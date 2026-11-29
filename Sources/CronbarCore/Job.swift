@@ -43,7 +43,6 @@ public struct Job: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Drives the coloured dot beside each job: green on, red off, orange when the last run failed.
 public enum JobStatus: String, Sendable {
     case on, off, failing
 
