@@ -43,9 +43,17 @@ public struct Job: Identifiable, Equatable, Sendable {
         }
     }
 
+    public var status: JobStatus {
+        if !state.isLoaded { return .off }
+        return state.isFailure ? .failing : .on
+    }
+}
+
+public enum JobStatus: String, Sendable {
+    case on, off, failing
+
     public var systemImage: String {
-        if !state.isLoaded { return "pause.circle" }
-        return state.isFailure ? "xmark.octagon.fill" : "checkmark.circle"
+        self == .failing ? "exclamationmark.circle.fill" : "circle.fill"
     }
 }
 
