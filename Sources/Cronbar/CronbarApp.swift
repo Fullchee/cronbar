@@ -62,13 +62,9 @@ struct JobActions: View {
     let job: Job
 
     var body: some View {
-        if let description = job.description {
-            Text(JobLoader.menuLine(description))
-        }
-        if let command = job.command {
-            Text(JobLoader.menuLine(command))
-        }
-        if job.description != nil || job.command != nil {
+        let header = [job.serviceDescription, job.command].compactMap { $0 }
+        ForEach(header, id: \.self) { Text(JobLoader.menuLine($0)) }
+        if !header.isEmpty {
             Divider()
         }
         Button("Run Now", systemImage: "play.fill") { run(.runNow) }

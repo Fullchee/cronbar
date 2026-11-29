@@ -143,10 +143,10 @@ private func launchctlPrint(_ name: String) throws -> String {
 
     @Test func readsDescriptionAndCommand() throws {
         let daily = try job("com.example.daily")
-        #expect(daily.description == "Backs up notes")
+        #expect(daily.serviceDescription == "Backs up notes")
         #expect(daily.command == "/usr/local/bin/backup --quiet")
         let hourly = try job("com.example.hourly")
-        #expect(hourly.description == nil)
+        #expect(hourly.serviceDescription == nil)
         #expect(hourly.command == nil)
     }
 
