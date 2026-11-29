@@ -100,7 +100,21 @@ public struct JobLoader: Sendable {
     public static func command(in plist: [String: Any]) -> String? {
         let arguments = plist["ProgramArguments"] as? [String] ?? []
         guard let program = plist["Program"] as? String ?? arguments.first else { return nil }
-        return ([program] + arguments.dropFirst()).joined(separator: " ")
+        guard !program.isEmpty else { return nil }
+        return ([program] + arguments.dropFirst()).map(shellQuoted).joined(separator: " ")
+    }
+
+    private static func shellQuoted(_ argument: String) -> String {
+        guard argument.isEmpty || argument.contains(where: { $0.isWhitespace || $0 == "'" || $0 == "\"" }) else {
+            return argument
+        }
+        return "'" + argument.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    /// A menu item shows one line and grows as wide as its title, so long text must be cut.
+    public static func menuLine(_ text: String, limit: Int = 80) -> String {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ⏎ ")
+        return line.count > limit ? String(line.prefix(limit - 1)) + "…" : line
     }
 
     private func job(at url: URL) -> Job? {
@@ -113,7 +127,7 @@ public struct JobLoader: Sendable {
             label: label,
             plistURL: url,
             schedule: Schedule.words(for: plist),
-            description: plist["ServiceDescription"] as? String,
+            description: (plist["ServiceDescription"] as? String).flatMap { $0.isEmpty ? nil : $0 },
             command: Self.command(in: plist),
             outLog: plist["StandardOutPath"] as? String,
             errorLog: plist["StandardErrorPath"] as? String,

@@ -153,6 +153,15 @@ private func launchctlPrint(_ name: String) throws -> String {
     @Test func programReplacesFirstArgument() {
         #expect(JobLoader.command(in: ["Program": "/bin/sh"]) == "/bin/sh")
         #expect(JobLoader.command(in: ["Program": "/bin/sh", "ProgramArguments": ["sh", "-c", "date"]]) == "/bin/sh -c date")
+        #expect(JobLoader.command(in: ["ProgramArguments": ["/bin/sh", "-c", "cd ~/x && run"]]) == "/bin/sh -c 'cd ~/x && run'")
+        #expect(JobLoader.command(in: ["ProgramArguments": ["/bin/echo", "it's", ""]]) == "/bin/echo 'it'\\''s' ''")
+        #expect(JobLoader.command(in: ["ProgramArguments": [""]]) == nil)
+    }
+
+    @Test func menuLineIsOneShortLine() {
+        #expect(JobLoader.menuLine("short") == "short")
+        #expect(JobLoader.menuLine("a\nb") == "a ⏎ b")
+        #expect(JobLoader.menuLine(String(repeating: "x", count: 100), limit: 10) == "xxxxxxxxx…")
     }
 
     @Test func emptyFolderHasNoJobs() throws {

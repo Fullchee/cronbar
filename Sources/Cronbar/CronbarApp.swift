@@ -63,10 +63,10 @@ struct JobActions: View {
 
     var body: some View {
         if let description = job.description {
-            Text(description)
+            Text(JobLoader.menuLine(description))
         }
         if let command = job.command {
-            Text(command)
+            Text(JobLoader.menuLine(command))
         }
         if job.description != nil || job.command != nil {
             Divider()
