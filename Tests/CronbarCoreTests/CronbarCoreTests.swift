@@ -128,10 +128,16 @@ private func launchctlPrint(_ name: String) throws -> String {
         #expect(try job("com.example.hourly").summary == "com.example.hourly  ·  off · hourly at :05 · not loaded")
     }
 
-    @Test func iconsFollowState() throws {
-        #expect(try job("com.example.daily").systemImage == "xmark.octagon.fill")
-        #expect(try job("com.example.interval-30m").systemImage == "checkmark.circle")
-        #expect(try job("com.example.hourly").systemImage == "pause.circle")
+    @Test func statusFollowsState() throws {
+        #expect(try job("com.example.daily").status == .failing)
+        #expect(try job("com.example.interval-30m").status == .on)
+        #expect(try job("com.example.hourly").status == .off)
+    }
+
+    @Test func iconsFollowStatus() {
+        #expect(JobStatus.on.systemImage == "circle.fill")
+        #expect(JobStatus.off.systemImage == "circle.fill")
+        #expect(JobStatus.failing.systemImage == "exclamationmark.circle.fill")
     }
 
     @Test func readsLogPaths() throws {
