@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key><string>com.example.daily</string>
+	<key>ServiceDescription</key><string>Backs up notes</string>
+	<key>ProgramArguments</key><array><string>/usr/local/bin/backup</string><string>--quiet</string></array>
 	<key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
 	<key>StandardOutPath</key><string>/tmp/example out.log</string>
 	<key>StandardErrorPath</key><string>/tmp/example-err.log</string>

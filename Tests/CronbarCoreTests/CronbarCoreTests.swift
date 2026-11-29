@@ -141,6 +141,20 @@ private func launchctlPrint(_ name: String) throws -> String {
         #expect(try job("com.example.hourly").outLog == nil)
     }
 
+    @Test func readsDescriptionAndCommand() throws {
+        let daily = try job("com.example.daily")
+        #expect(daily.description == "Backs up notes")
+        #expect(daily.command == "/usr/local/bin/backup --quiet")
+        let hourly = try job("com.example.hourly")
+        #expect(hourly.description == nil)
+        #expect(hourly.command == nil)
+    }
+
+    @Test func programReplacesFirstArgument() {
+        #expect(JobLoader.command(in: ["Program": "/bin/sh"]) == "/bin/sh")
+        #expect(JobLoader.command(in: ["Program": "/bin/sh", "ProgramArguments": ["sh", "-c", "date"]]) == "/bin/sh -c date")
+    }
+
     @Test func emptyFolderHasNoJobs() throws {
         let empty = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)

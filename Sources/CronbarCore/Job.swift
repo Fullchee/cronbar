@@ -4,6 +4,9 @@ public struct Job: Identifiable, Equatable, Sendable {
     public var label: String
     public var plistURL: URL
     public var schedule: String
+    /// From the plist's `ServiceDescription`; launchd ignores the key, so it's free text for people.
+    public var description: String?
+    public var command: String?
     public var outLog: String?
     public var errorLog: String?
     public var state: JobState
@@ -12,11 +15,14 @@ public struct Job: Identifiable, Equatable, Sendable {
 
     public init(
         label: String, plistURL: URL, schedule: String,
+        description: String? = nil, command: String? = nil,
         outLog: String? = nil, errorLog: String? = nil, state: JobState
     ) {
         self.label = label
         self.plistURL = plistURL
         self.schedule = schedule
+        self.description = description
+        self.command = command
         self.outLog = outLog
         self.errorLog = errorLog
         self.state = state
@@ -90,6 +96,13 @@ public struct JobLoader: Sendable {
             .compactMap(job)
     }
 
+    /// launchd runs `Program` when set, else the first of `ProgramArguments`.
+    public static func command(in plist: [String: Any]) -> String? {
+        let arguments = plist["ProgramArguments"] as? [String] ?? []
+        guard let program = plist["Program"] as? String ?? arguments.first else { return nil }
+        return ([program] + arguments.dropFirst()).joined(separator: " ")
+    }
+
     private func job(at url: URL) -> Job? {
         guard let data = try? Data(contentsOf: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
@@ -100,6 +113,8 @@ public struct JobLoader: Sendable {
             label: label,
             plistURL: url,
             schedule: Schedule.words(for: plist),
+            description: plist["ServiceDescription"] as? String,
+            command: Self.command(in: plist),
             outLog: plist["StandardOutPath"] as? String,
             errorLog: plist["StandardErrorPath"] as? String,
             state: JobState.parse(launchctlPrint: printJob(label))

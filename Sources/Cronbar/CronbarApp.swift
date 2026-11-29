@@ -62,6 +62,15 @@ struct JobActions: View {
     let job: Job
 
     var body: some View {
+        if let description = job.description {
+            Text(description)
+        }
+        if let command = job.command {
+            Text(command)
+        }
+        if job.description != nil || job.command != nil {
+            Divider()
+        }
         Button("Run Now", systemImage: "play.fill") { run(.runNow) }
         if job.state.isLoaded {
             Button("Turn Off", systemImage: "stop.fill") { run(.turnOff) }
