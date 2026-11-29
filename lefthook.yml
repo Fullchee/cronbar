@@ -1,0 +1,15 @@
+pre-commit:
+  commands:
+    no-commit-to-main:
+      run: >-
+        [ "$(git branch --show-current)" != main ] ||
+        { echo "main changes only through merged PRs: commit on a branch, push it, then gh pr create"; exit 1; }
+
+pre-push:
+  commands:
+    no-push-to-main:
+      # git passes "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref on stdin
+      use_stdin: true
+      run: >-
+        ! grep -q ' refs/heads/main ' ||
+        { echo "main changes only through merged PRs: push a branch, then gh pr create"; exit 1; }
