@@ -1,0 +1,12 @@
+pre-commit:
+  scripts:
+    # a script, not a command: lefthook skips commands when the commit stages no files
+    "no-commit-to-main.sh":
+      runner: bash
+
+pre-push:
+  scripts:
+    # a script, not a command: lefthook skips commands when the push adds no new files
+    "no-push-to-main.sh":
+      runner: bash
+      use_stdin: true
