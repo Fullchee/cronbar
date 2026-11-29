@@ -1,9 +1,8 @@
 pre-commit:
-  commands:
-    no-commit-to-main:
-      run: >-
-        [ "$(git branch --show-current)" != main ] ||
-        { echo "main changes only through merged PRs: commit on a branch, push it, then gh pr create"; exit 1; }
+  scripts:
+    # a script, not a command: lefthook skips commands when the commit stages no files
+    "no-commit-to-main.sh":
+      runner: bash
 
 pre-push:
   scripts:
