@@ -60,7 +60,7 @@ launchd has no description field, but it ignores keys it doesn't know. Cronbar r
 
 ```xml
 <key>ServiceDescription</key>
-<string>Pulls the composer repo every hour</string>
+<string>Backs up my notes to iCloud</string>
 ```
 
 Jobs without it still show their command.
