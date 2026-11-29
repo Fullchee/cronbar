@@ -141,6 +141,29 @@ private func launchctlPrint(_ name: String) throws -> String {
         #expect(try job("com.example.hourly").outLog == nil)
     }
 
+    @Test func readsDescriptionAndCommand() throws {
+        let daily = try job("com.example.daily")
+        #expect(daily.serviceDescription == "Backs up notes")
+        #expect(daily.command == "/usr/local/bin/backup --quiet")
+        let hourly = try job("com.example.hourly")
+        #expect(hourly.serviceDescription == nil)
+        #expect(hourly.command == nil)
+    }
+
+    @Test func programReplacesFirstArgument() {
+        #expect(JobLoader.command(in: ["Program": "/bin/sh"]) == "/bin/sh")
+        #expect(JobLoader.command(in: ["Program": "/bin/sh", "ProgramArguments": ["sh", "-c", "date"]]) == "/bin/sh -c date")
+        #expect(JobLoader.command(in: ["ProgramArguments": ["/bin/sh", "-c", "cd ~/x && run"]]) == "/bin/sh -c 'cd ~/x && run'")
+        #expect(JobLoader.command(in: ["ProgramArguments": ["/bin/echo", "it's", ""]]) == "/bin/echo 'it'\\''s' ''")
+        #expect(JobLoader.command(in: ["ProgramArguments": [""]]) == nil)
+    }
+
+    @Test func menuLineIsOneShortLine() {
+        #expect(JobLoader.menuLine("short") == "short")
+        #expect(JobLoader.menuLine("a\nb") == "a ⏎ b")
+        #expect(JobLoader.menuLine(String(repeating: "x", count: 100), limit: 10) == "xxxxxxxxx…")
+    }
+
     @Test func emptyFolderHasNoJobs() throws {
         let empty = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)

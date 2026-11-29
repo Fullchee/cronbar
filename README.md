@@ -43,7 +43,7 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 - **Schedule words**: `daily 09:00`, `hourly at :05`, `weekly Mon 08:30`, `monthly day 1 06:00`, `every 30 min`, `at login`, `always running`, `on file change`, `on demand`. Several calendar entries collapse to `daily 09:15 … 17:15 (9×)`.
 - **Last exit**: `exit 0`, `exit 78`, `not run yet`, `killed by signal`, or `not loaded`.
 
-**Submenu per job**:
+**Submenu per job**: the top shows the job's description and the command it runs, then these actions:
 
 | Item | What it does |
 |---|---|
@@ -53,6 +53,17 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 | Open Log | Opens `StandardOutPath` |
 | Open Error Log | Opens `StandardErrorPath`, when it differs from the out log |
 | Reveal Plist in Finder | Selects the plist in Finder |
+
+### Describe a job
+
+launchd has no description field, but it ignores keys it doesn't know. Cronbar reads `ServiceDescription`, a key Apple's own plists once used:
+
+```xml
+<key>ServiceDescription</key>
+<string>Backs up my notes to iCloud</string>
+```
+
+Jobs without it still show their command.
 
 Turning a job on or off only loads or unloads it for this login session. It doesn't edit the plist, so a job turned off loads again at next login.
 

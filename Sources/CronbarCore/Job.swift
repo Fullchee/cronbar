@@ -4,6 +4,9 @@ public struct Job: Identifiable, Equatable, Sendable {
     public var label: String
     public var plistURL: URL
     public var schedule: String
+    /// launchd ignores this key, so it's free text for people.
+    public var serviceDescription: String?
+    public var command: String?
     public var outLog: String?
     public var errorLog: String?
     public var state: JobState
@@ -12,11 +15,14 @@ public struct Job: Identifiable, Equatable, Sendable {
 
     public init(
         label: String, plistURL: URL, schedule: String,
+        serviceDescription: String? = nil, command: String? = nil,
         outLog: String? = nil, errorLog: String? = nil, state: JobState
     ) {
         self.label = label
         self.plistURL = plistURL
         self.schedule = schedule
+        self.serviceDescription = serviceDescription
+        self.command = command
         self.outLog = outLog
         self.errorLog = errorLog
         self.state = state
@@ -90,6 +96,27 @@ public struct JobLoader: Sendable {
             .compactMap(job)
     }
 
+    /// launchd runs `Program` when set, else the first of `ProgramArguments`.
+    public static func command(in plist: [String: Any]) -> String? {
+        let arguments = plist["ProgramArguments"] as? [String] ?? []
+        guard let program = plist["Program"] as? String ?? arguments.first else { return nil }
+        guard !program.isEmpty else { return nil }
+        return ([program] + arguments.dropFirst()).map(shellQuoted).joined(separator: " ")
+    }
+
+    private static func shellQuoted(_ argument: String) -> String {
+        guard argument.isEmpty || argument.contains(where: { $0.isWhitespace || $0 == "'" || $0 == "\"" }) else {
+            return argument
+        }
+        return "'" + argument.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    /// A menu item shows one line and grows as wide as its title, so long text must be cut.
+    public static func menuLine(_ text: String, limit: Int = 80) -> String {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ⏎ ")
+        return line.count > limit ? String(line.prefix(limit - 1)) + "…" : line
+    }
+
     private func job(at url: URL) -> Job? {
         guard let data = try? Data(contentsOf: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
@@ -100,6 +127,8 @@ public struct JobLoader: Sendable {
             label: label,
             plistURL: url,
             schedule: Schedule.words(for: plist),
+            serviceDescription: (plist["ServiceDescription"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+            command: Self.command(in: plist),
             outLog: plist["StandardOutPath"] as? String,
             errorLog: plist["StandardErrorPath"] as? String,
             state: JobState.parse(launchctlPrint: printJob(label))

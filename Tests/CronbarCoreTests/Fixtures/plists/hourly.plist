@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key><string>com.example.hourly</string>
+	<key>ServiceDescription</key><string></string>
 	<key>StartCalendarInterval</key><dict><key>Minute</key><integer>5</integer></dict>
 </dict>
 </plist>
