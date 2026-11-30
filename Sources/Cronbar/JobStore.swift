@@ -4,39 +4,45 @@ import Observation
 
 @MainActor
 @Observable
-final class JobStore {
-    static let agentsDirectory = FileManager.default.homeDirectoryForCurrentUser
+internal final class JobStore {
+    internal static let agentsDirectory = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library/LaunchAgents")
+    private static let refreshSeconds = 60
 
-    private(set) var jobs: [Job] = []
-    private(set) var actionError: String?
-
-    var failureCount: Int { jobs.filter(\.state.isFailure).count }
+    internal private(set) var jobs: [Job] = []
+    internal private(set) var actionError: String?
 
     private let loader = JobLoader(agentsDirectory: JobStore.agentsDirectory) { label in
         Launchctl.run(["print", "\(JobLoader.userDomain)/\(label)"]).output
     }
 
-    init() {
+    internal var failureCount: Int { jobs.filter(\.state.isFailure).count }
+
+    internal init() {
         Task { [weak self] in
             while let self {
-                await self.refresh()
-                try? await Task.sleep(for: .seconds(60))
+                await refresh()
+                try? await Task.sleep(for: .seconds(Self.refreshSeconds))
             }
         }
     }
 
-    func refresh() async {
-        let loader = loader
-        jobs = await Task.detached { loader.load() }.value
+    internal func refresh() async {
+        let jobLoader = loader
+        jobs = await Task.detached { jobLoader.load() }.value
     }
 
-    func perform(_ action: JobAction, on job: Job) async {
+    internal func perform(_ action: JobAction, on job: Job) async {
         let arguments = action.launchctlArguments(for: job, domain: JobLoader.userDomain)
         let result = await Task.detached { Launchctl.run(arguments) }.value
-        actionError = result.status == 0
+        actionError =
+            result.status == 0
             ? nil
             : "\(job.label): launchctl \(arguments[0]) failed (\(result.status))"
         await refresh()
+    }
+
+    deinit {
+        // Nothing to release: the refresh task holds self weakly and stops once self is gone.
     }
 }
