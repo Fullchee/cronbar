@@ -13,7 +13,7 @@ final class JobStore {
 
     var failureCount: Int { jobs.filter(\.state.isFailure).count }
 
-    private let loader = JobLoader(agentsDirectory: JobStore.agentsDirectory, labelPrefix: "com.fullchee.") { label in
+    private let loader = JobLoader(agentsDirectory: JobStore.agentsDirectory) { label in
         Launchctl.run(["print", "\(JobLoader.userDomain)/\(label)"]).output
     }
 
