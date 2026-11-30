@@ -1,6 +1,6 @@
 # Cronbar
 
-A macOS menu bar app for your launchd jobs. It lists the jobs in `~/Library/LaunchAgents` with their schedule, load state and last exit code.
+A macOS menu bar app for your launchd jobs. It lists the `com.fullchee.*` jobs in `~/Library/LaunchAgents` with their schedule, load state and last exit code.
 
 ## Install
 
@@ -71,7 +71,7 @@ Jobs without it still show their command. If a tool writes the plist for you, su
 
 ## Hidden jobs
 
-Vendor agents are hidden: labels starting `com.apple.`, `com.google.`, `homebrew.` and others. See `hiddenPrefixes` in `Sources/CronbarCore/Job.swift`.
+Only labels starting `com.fullchee.` are listed. To change it, edit `labelPrefix` in `Sources/Cronbar/JobStore.swift`.
 
 ## Develop
 

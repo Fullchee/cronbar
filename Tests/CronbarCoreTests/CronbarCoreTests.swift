@@ -109,17 +109,16 @@ private func launchctlPrint(_ name: String) throws -> String {
         return (try? launchctlPrint(name)) ?? ""
     }
 
-    private let jobs = JobLoader(agentsDirectory: plists, printJob: fakePrint).load()
+    private let jobs = JobLoader(agentsDirectory: plists, labelPrefix: "com.example.", printJob: fakePrint).load()
 
     private func job(_ label: String) throws -> Job {
         try #require(jobs.first { $0.label == label })
     }
 
-    @Test func hidesVendorAgents() {
+    @Test func listsOnlyLabelsWithThePrefix() {
         #expect(!jobs.contains { $0.label == "com.apple.something" })
         #expect(jobs.count == 15)
-        #expect(JobLoader.isHidden("homebrew.mxcl.postgresql"))
-        #expect(!JobLoader.isHidden("com.example.daily"))
+        #expect(jobs.allSatisfy { $0.label.hasPrefix("com.example.") })
     }
 
     @Test func summariesShowStateScheduleAndExit() throws {
@@ -173,7 +172,7 @@ private func launchctlPrint(_ name: String) throws -> String {
     @Test func emptyFolderHasNoJobs() throws {
         let empty = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-        #expect(JobLoader(agentsDirectory: empty, printJob: { _ in "" }).load().isEmpty)
+        #expect(JobLoader(agentsDirectory: empty, labelPrefix: "com.example.", printJob: { _ in "" }).load().isEmpty)
     }
 
     @Test func exitWordsForEachLastExit() {
