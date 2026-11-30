@@ -43,7 +43,7 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 - **Schedule words**: `daily 09:00`, `hourly at :05`, `weekly Mon 08:30`, `monthly day 1 06:00`, `every 30 min`, `at login`, `always running`, `on file change`, `on demand`. Several calendar entries collapse to `daily 09:15 … 17:15 (9×)`.
 - **Last exit**: `exit 0`, `exit 78`, `not run yet`, `killed by signal`, or `not loaded`.
 
-**Submenu per job**: the top shows the job's description and the command it runs, then these actions:
+**Submenu per job**: the top shows the job's description, how often it runs in plain words, and the command it runs. Then come these actions:
 
 | Item | What it does |
 |---|---|

@@ -4,6 +4,7 @@ public struct Job: Identifiable, Equatable, Sendable {
     public var label: String
     public var plistURL: URL
     public var schedule: String
+    public var scheduleExplanation: [String]
     /// launchd ignores this key, so it's free text for people.
     public var serviceDescription: String?
     public var command: String?
@@ -14,13 +15,14 @@ public struct Job: Identifiable, Equatable, Sendable {
     public var id: String { label }
 
     public init(
-        label: String, plistURL: URL, schedule: String,
+        label: String, plistURL: URL, schedule: String, scheduleExplanation: [String] = [],
         serviceDescription: String? = nil, command: String? = nil,
         outLog: String? = nil, errorLog: String? = nil, state: JobState
     ) {
         self.label = label
         self.plistURL = plistURL
         self.schedule = schedule
+        self.scheduleExplanation = scheduleExplanation
         self.serviceDescription = serviceDescription
         self.command = command
         self.outLog = outLog
@@ -135,6 +137,7 @@ public struct JobLoader: Sendable {
             label: label,
             plistURL: url,
             schedule: Schedule.words(for: plist),
+            scheduleExplanation: Schedule.explanation(for: plist),
             serviceDescription: (plist["ServiceDescription"] as? String).flatMap { $0.isEmpty ? nil : $0 },
             command: Self.command(in: plist),
             outLog: plist["StandardOutPath"] as? String,
