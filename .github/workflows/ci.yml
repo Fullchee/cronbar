@@ -7,7 +7,10 @@ on:
 
 jobs:
   test:
-    runs-on: macos-latest
+    # match the local toolchain: swift-format output and compiler diagnostics vary by Xcode version
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v5
       - run: swift format lint --strict --recursive --parallel Sources Tests Package.swift
