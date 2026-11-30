@@ -1,8 +1,8 @@
 /// Plain-words summary of when a launchd job runs, read from its plist.
 public enum Schedule {
-    private static let secondsPerMinute = 60
-    private static let secondsPerHour = 3_600
-    private static let secondsPerDay = 86_400
+    internal static let secondsPerMinute = 60
+    internal static let secondsPerHour = 3_600
+    internal static let secondsPerDay = 86_400
     // launchd accepts both 0 and 7 for Sunday.
     private static let weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     private static let monthNames = [
@@ -114,7 +114,7 @@ public enum Schedule {
     }
 
     // String(format:) takes C varargs, which strict memory safety rejects.
-    private static func twoDigits(_ number: Int) -> String {
+    internal static func twoDigits(_ number: Int) -> String {
         let digits = String(number)
         return digits.count == 1 ? "0" + digits : digits
     }
