@@ -14,7 +14,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: swift test
       - run: scripts/build-app.sh "$GITHUB_REF_NAME"
       - name: Publish release
