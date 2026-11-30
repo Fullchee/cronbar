@@ -21,6 +21,8 @@ internal enum Launchctl {
         }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        return Result(status: process.terminationStatus, output: String(bytes: data, encoding: .utf8) ?? "")
+        // launchctl can print non-UTF-8 paths; lossy decoding keeps the rest of the output parseable
+        // swiftlint:disable:next optional_data_string_conversion
+        return Result(status: process.terminationStatus, output: String(decoding: data, as: UTF8.self))
     }
 }
