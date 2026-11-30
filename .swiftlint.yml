@@ -1,0 +1,25 @@
+strict: true
+excluded:
+  - Package.swift # SwiftPM requires the top-level `let package`
+included:
+  - Sources
+  - Tests
+
+# Every rule, lint and analyzer, is on. Each one below is off only because it contradicts another rule.
+opt_in_rules:
+  - all
+disabled_rules:
+  - contrasted_opening_brace # contradicts opening_brace and swift-format's brace placement
+  - explicit_type_interface # contradicts redundant_type_annotation
+  - explicit_enum_raw_value # contradicts redundant_string_enum_value
+  - pattern_matching_keywords # contradicts swift-format UseLetInEveryBoundCaseVariable
+
+trailing_comma:
+  mandatory_comma: true # swift-format adds trailing commas to multiline lists
+line_length:
+  warning: 120
+  ignores_comments: false
+identifier_name:
+  excluded:
+    - id
+    - on # JobStatus.on pairs with .off

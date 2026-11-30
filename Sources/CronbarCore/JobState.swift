@@ -1,37 +1,43 @@
 import Foundation
 
-public enum LastExit: Equatable, Sendable {
-    case code(Int)
-    case neverRan
-    case signal
-    case unknown
-}
-
 /// Load state and last exit of a job, read from `launchctl print gui/<uid>/<label>`.
 public struct JobState: Equatable, Sendable {
+    /// Whether launchd has the job loaded in this login session.
     public var isLoaded: Bool
+    /// How the last run ended.
     public var lastExit: LastExit
 
+    /// A loaded job whose last run exited non-zero or was killed.
+    public var isFailure: Bool {
+        guard isLoaded else {
+            return false
+        }
+        switch lastExit {
+        case .code(let code):
+            return code != 0
+
+        case .signal:
+            return true
+
+        case .neverRan, .unknown:
+            return false
+        }
+    }
+
+    /// Creates a state from its two fields.
     public init(isLoaded: Bool, lastExit: LastExit) {
         self.isLoaded = isLoaded
         self.lastExit = lastExit
     }
 
-    public var isFailure: Bool {
-        guard isLoaded else { return false }
-        switch lastExit {
-        case .code(let code): return code != 0
-        case .signal: return true
-        case .neverRan, .unknown: return false
-        }
-    }
-
     /// The `launchctl print` format is undocumented, so only the first match of each field counts.
-    public static func parse(launchctlPrint output: String) -> JobState {
+    public static func parse(launchctlPrint output: String) -> Self {
         let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
         // The service block opens on an unindented "gui/501/label = {" line.
-        let isLoaded = lines.contains { line in
-            guard let first = line.first, !first.isWhitespace else { return false }
+        let hasServiceBlock = lines.contains { line in
+            guard let first = line.first, !first.isWhitespace else {
+                return false
+            }
             return line.contains(" = {")
         }
         let fields = lines.map { $0.trimmingCharacters(in: .whitespaces) }
@@ -39,15 +45,17 @@ public struct JobState: Equatable, Sendable {
         if let exitLine = fields.first(where: { $0.hasPrefix("last exit code = ") }) {
             let value = exitLine.dropFirst("last exit code = ".count)
             if value.contains("never exited") {
-                return JobState(isLoaded: isLoaded, lastExit: .neverRan)
+                return Self(isLoaded: hasServiceBlock, lastExit: .neverRan)
             }
             let number = value.prefix { $0 == "-" || $0.isNumber }
-            return JobState(isLoaded: isLoaded, lastExit: Int(number).map(LastExit.code) ?? .unknown)
+            return Self(isLoaded: hasServiceBlock, lastExit: Int(number).map(LastExit.code) ?? .unknown)
         }
-        guard isLoaded else { return JobState(isLoaded: false, lastExit: .unknown) }
+        guard hasServiceBlock else {
+            return Self(isLoaded: false, lastExit: .unknown)
+        }
         if fields.contains(where: { $0.hasPrefix("last terminating signal = ") }) {
-            return JobState(isLoaded: true, lastExit: .signal)
+            return Self(isLoaded: true, lastExit: .signal)
         }
-        return JobState(isLoaded: true, lastExit: .neverRan)
+        return Self(isLoaded: true, lastExit: .neverRan)
     }
 }
