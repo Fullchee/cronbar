@@ -5,7 +5,7 @@ included:
   - Sources
   - Tests
 
-# Every rule, lint and analyzer, is on. Each one below is off only because it contradicts another rule.
+# Every lint rule is on; analyzer rules need a compiler log and aren't run. Each one below is off only because it contradicts another rule.
 opt_in_rules:
   - all
 disabled_rules:

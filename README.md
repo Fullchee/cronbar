@@ -88,5 +88,5 @@ Known agents are hidden: labels starting `com.apple.`, `com.google.`, `homebrew.
 Strictness is on everywhere. See [Swift engineering practices](docs/research/swift-engineering-practices.md) for why.
 
 - **Compiler**: Swift 6 language mode, warnings as errors, strict memory safety and the upcoming features listed in `Package.swift`.
-- **SwiftLint**: every rule. `.swiftlint.yml` turns off only rules that contradict another rule.
+- **SwiftLint**: every lint rule (not the analyzer rules). `.swiftlint.yml` turns off only rules that contradict another rule.
 - **swift-format**: every rule, in `.swift-format`.
