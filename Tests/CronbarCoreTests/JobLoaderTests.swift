@@ -8,7 +8,7 @@ internal struct JobLoaderTests {
 
     internal init() throws {
         jobs = JobLoader(
-            agentsDirectory: try Fixture.plistDirectory(), labelPrefix: "com.example.", printJob: Self.fakePrint
+            agentsDirectory: try Fixture.plistDirectory(), printJob: Self.fakePrint
         ).load()
     }
 
@@ -32,10 +32,13 @@ internal struct JobLoaderTests {
     }
 
     @Test
-    internal func listsOnlyLabelsWithThePrefix() {
+    internal func hidesVendorAgents() {
         #expect(!jobs.contains { $0.label == "com.apple.something" })
         #expect(jobs.count == 15)
-        #expect(jobs.allSatisfy { $0.label.hasPrefix("com.example.") })
+        #expect(JobLoader.isHidden("homebrew.mxcl.postgresql"))
+        #expect(JobLoader.isHidden("sh.brew.roborev"))
+        #expect(!JobLoader.isHidden("sh.brew.other-tool"))
+        #expect(!JobLoader.isHidden("com.example.daily"))
     }
 
     @Test
@@ -73,6 +76,7 @@ internal struct JobLoaderTests {
         let daily = try job("com.example.daily")
         #expect(daily.serviceDescription == "Backs up notes")
         #expect(daily.command == "/usr/local/bin/backup --quiet")
+        #expect(daily.scheduleExplanation.first == "Runs every day at 9:00 AM")
         let hourly = try job("com.example.hourly")
         #expect(hourly.serviceDescription == nil)
         #expect(hourly.command == nil)
@@ -102,7 +106,7 @@ internal struct JobLoaderTests {
     internal func emptyFolderHasNoJobs() throws {
         let empty = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-        #expect(JobLoader(agentsDirectory: empty, labelPrefix: "com.example.") { _ in "" }.load().isEmpty)
+        #expect(JobLoader(agentsDirectory: empty) { _ in "" }.load().isEmpty)
     }
 
     @Test

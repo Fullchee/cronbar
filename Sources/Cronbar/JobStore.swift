@@ -12,7 +12,7 @@ internal final class JobStore {
     internal private(set) var jobs: [Job] = []
     internal private(set) var actionError: String?
 
-    private let loader = JobLoader(agentsDirectory: JobStore.agentsDirectory, labelPrefix: "com.fullchee.") { label in
+    private let loader = JobLoader(agentsDirectory: JobStore.agentsDirectory) { label in
         Launchctl.run(["print", "\(JobLoader.userDomain)/\(label)"]).output
     }
 

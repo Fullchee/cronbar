@@ -1,6 +1,6 @@
 # Cronbar
 
-A macOS menu bar app for your launchd jobs. It lists the `com.fullchee.*` jobs in `~/Library/LaunchAgents` with their schedule, load state and last exit code.
+A macOS menu bar app for your launchd jobs. It lists the jobs in `~/Library/LaunchAgents` with their schedule, load state and last exit code.
 
 ## Install
 
@@ -43,7 +43,7 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 - **Schedule words**: `daily 09:00`, `hourly at :05`, `weekly Mon 08:30`, `monthly day 1 06:00`, `every 30 min`, `at login`, `always running`, `on file change`, `on demand`. Several calendar entries collapse to `daily 09:15 … 17:15 (9×)`.
 - **Last exit**: `exit 0`, `exit 78`, `not run yet`, `killed by signal`, or `not loaded`.
 
-**Submenu per job**: the top shows the job's description and the command it runs, then these actions:
+**Submenu per job**: the top shows the job's description, how often it runs in plain words, and the command it runs. Then come these actions:
 
 | Item | What it does |
 |---|---|
@@ -71,7 +71,7 @@ Jobs without it still show their command. If a tool writes the plist for you, su
 
 ## Hidden jobs
 
-Only labels starting `com.fullchee.` are listed. To change it, edit `labelPrefix` in `Sources/Cronbar/JobStore.swift`.
+Known agents are hidden: labels starting `com.apple.`, `com.google.`, `homebrew.`, `sh.brew.roborev` and others. Every other agent shows, so you notice one a script added without asking. See `hiddenPrefixes` in `Sources/CronbarCore/Job.swift`.
 
 ## Develop
 

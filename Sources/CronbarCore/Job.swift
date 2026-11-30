@@ -8,6 +8,8 @@ public struct Job: Identifiable, Equatable, Sendable {
     public var plistURL: URL
     /// When the job runs, in plain words such as `daily 09:00`.
     public var schedule: String
+    /// Full sentences on how often the job runs, for its submenu.
+    public var scheduleExplanation: [String]
     /// launchd ignores this key, so it's free text for people.
     public var serviceDescription: String?
     /// The shell-quoted command line launchd runs.
@@ -60,6 +62,7 @@ public struct Job: Identifiable, Equatable, Sendable {
         plistURL: URL,
         schedule: String,
         state: JobState,
+        scheduleExplanation: [String] = [],
         serviceDescription: String? = nil,
         command: String? = nil,
         outLog: String? = nil,
@@ -69,6 +72,7 @@ public struct Job: Identifiable, Equatable, Sendable {
         self.plistURL = plistURL
         self.schedule = schedule
         self.state = state
+        self.scheduleExplanation = scheduleExplanation
         self.serviceDescription = serviceDescription
         self.command = command
         self.outLog = outLog

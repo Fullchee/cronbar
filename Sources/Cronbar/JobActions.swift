@@ -7,7 +7,8 @@ internal struct JobActions: View {
     internal let job: Job
 
     internal var body: some View {
-        let header = [job.serviceDescription, job.command].compactMap(\.self)
+        let header =
+            [job.serviceDescription].compactMap(\.self) + job.scheduleExplanation + [job.command].compactMap(\.self)
         ForEach(header, id: \.self) { Text(JobLoader.menuLine($0)) }
         if !header.isEmpty {
             Divider()

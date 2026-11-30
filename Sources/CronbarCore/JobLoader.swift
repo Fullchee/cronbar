@@ -2,22 +2,31 @@ public import Foundation
 
 /// Reads every plist in a LaunchAgents folder and asks launchctl for each job's state.
 public struct JobLoader: Sendable {
+    /// Agents the user knows about but didn't write; any other agent stays visible so a surprise one gets noticed.
+    public static let hiddenPrefixes = [
+        "com.apple.", "com.google.", "com.microsoft.", "com.github.facebook.", "com.adobe.",
+        "com.dropbox.", "com.spotify.", "com.docker.", "com.jetbrains.", "homebrew.",
+        "org.mozilla.", "us.zoom.", "sh.brew.roborev",
+    ]
+
     /// The launchd domain for the logged-in user's agents.
     public static let userDomain = "gui/\(getuid())"
 
     /// The folder of plists to read.
     public var agentsDirectory: URL
-    /// Only jobs whose label starts with this are listed.
-    public var labelPrefix: String
     /// Returns `launchctl print` output for a label.
     public var printJob: @Sendable (String) -> String
 
-    /// Creates a loader that lists jobs in `agentsDirectory` whose label starts with `labelPrefix`.
+    /// Creates a loader that lists the jobs in `agentsDirectory` that aren't hidden.
     @preconcurrency
-    public init(agentsDirectory: URL, labelPrefix: String, printJob: @escaping @Sendable (String) -> String) {
+    public init(agentsDirectory: URL, printJob: @escaping @Sendable (String) -> String) {
         self.agentsDirectory = agentsDirectory
-        self.labelPrefix = labelPrefix
         self.printJob = printJob
+    }
+
+    /// Whether the label belongs to a known vendor agent that the menu leaves out.
+    public static func isHidden(_ label: String) -> Bool {
+        hiddenPrefixes.contains { label.hasPrefix($0) }
     }
 
     /// launchd runs `Program` when set, else the first of `ProgramArguments`.
@@ -42,7 +51,7 @@ public struct JobLoader: Sendable {
         return "'" + argument.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
-    /// Jobs in `agentsDirectory`, sorted by file name, whose label starts with `labelPrefix`.
+    /// Jobs in `agentsDirectory`, sorted by file name, that aren't hidden.
     public func load() -> [Job] {
         let urls =
             (try? FileManager.default.contentsOfDirectory(at: agentsDirectory, includingPropertiesForKeys: nil))
@@ -59,7 +68,7 @@ public struct JobLoader: Sendable {
             // the format out-parameter is an optional raw pointer, so the call is unsafe even when passing nil
             let plist = unsafe try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
             let label = plist["Label"] as? String,
-            label.hasPrefix(labelPrefix)
+            !Self.isHidden(label)
         else {
             return nil
         }
@@ -68,6 +77,7 @@ public struct JobLoader: Sendable {
             plistURL: url,
             schedule: Schedule.words(for: plist),
             state: JobState.parse(launchctlPrint: printJob(label)),
+            scheduleExplanation: Schedule.explanation(for: plist),
             serviceDescription: (plist["ServiceDescription"] as? String).flatMap { $0.isEmpty ? nil : $0 },
             command: Self.command(in: plist),
             outLog: plist["StandardOutPath"] as? String,
