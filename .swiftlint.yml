@@ -16,9 +16,6 @@ disabled_rules:
 
 trailing_comma:
   mandatory_comma: true # swift-format adds trailing commas to multiline lists
-line_length:
-  warning: 120
-  ignores_comments: false
 identifier_name:
   excluded:
     - id
