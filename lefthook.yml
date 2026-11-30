@@ -1,8 +1,16 @@
 pre-commit:
+  parallel: true
   scripts:
     # a script, not a command: lefthook skips commands when the commit stages no files
     "no-commit-to-main.sh":
       runner: bash
+  commands:
+    swift-format:
+      glob: "*.swift"
+      run: swift format lint --strict {staged_files}
+    swiftlint:
+      glob: "*.swift"
+      run: swiftlint lint --strict --quiet --force-exclude {staged_files}
 
 pre-push:
   scripts:
