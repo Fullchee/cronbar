@@ -54,7 +54,11 @@ xattr -dr com.apple.quarantine /Applications/Cronbar.app && open /Applications/C
 | Open Error Log | Opens `StandardErrorPath`, when it differs from the out log |
 | Reveal Plist in Finder | Selects the plist in Finder |
 
-### Describe a job
+Turning a job on or off only loads or unloads it for this login session. It doesn't edit the plist, so a job turned off loads again at next login.
+
+The menu refreshes every minute. The bottom of the menu has **Open LaunchAgents Folder**, **Refresh**, **Open at Login** and **Quit**.
+
+## Describe a job
 
 launchd has no description field, but it ignores keys it doesn't know. Cronbar reads `ServiceDescription`, a key Apple's own plists once used:
 
@@ -63,11 +67,7 @@ launchd has no description field, but it ignores keys it doesn't know. Cronbar r
 <string>Backs up my notes to iCloud</string>
 ```
 
-Jobs without it still show their command.
-
-Turning a job on or off only loads or unloads it for this login session. It doesn't edit the plist, so a job turned off loads again at next login.
-
-The menu refreshes every minute. The bottom of the menu has **Open LaunchAgents Folder**, **Refresh**, **Open at Login** and **Quit**.
+Jobs without it still show their command. If a tool writes the plist for you, such as `brew services`, it may overwrite the key.
 
 ## Hidden jobs
 
