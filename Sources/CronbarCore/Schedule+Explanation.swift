@@ -45,7 +45,8 @@ extension Schedule {
         let days = Set(entries.map(dayPhrase))
         let times = entries.compactMap(clockTime)
         if days.count == 1, let day = days.first, times.count == entries.count {
-            let when = times.count <= 4
+            let when =
+                times.count <= 4
                 ? "at " + listed(times)
                 : "\(times.count) times, from \(times[0]) to \(times[times.count - 1])"
             return "Runs " + [day, when].compactMap { $0 }.joined(separator: " ")
@@ -77,9 +78,9 @@ extension Schedule {
 
     private static func timePhrase(_ entry: [String: Any]) -> String {
         switch (entry["Hour"] as? Int, entry["Minute"] as? Int) {
-        case let (h?, m?): "at \(clock(h, m))"
-        case let (h?, nil): "every minute from \(clock(h, 0)) to \(clock(h, 59))"
-        case let (nil, m?): m == 0 ? "at the start of every hour" : "at \(m) past every hour"
+        case (let h?, let m?): "at \(clock(h, m))"
+        case (let h?, nil): "every minute from \(clock(h, 0)) to \(clock(h, 59))"
+        case (nil, let m?): m == 0 ? "at the start of every hour" : "at \(m) past every hour"
         case (nil, nil): "every minute"
         }
     }
@@ -106,8 +107,10 @@ extension Schedule {
     }
 
     private static func monthName(_ n: Int) -> String {
-        let names = ["January", "February", "March", "April", "May", "June", "July",
-                     "August", "September", "October", "November", "December"]
+        let names = [
+            "January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December",
+        ]
         return (1...12).contains(n) ? names[n - 1] : "month \(n)"
     }
 }
