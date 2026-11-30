@@ -72,26 +72,18 @@ public enum JobAction: Sendable {
 
 /// Reads every plist in a LaunchAgents folder and asks launchctl for each job's state.
 public struct JobLoader: Sendable {
-    /// Vendor agents the user didn't write.
-    public static let hiddenPrefixes = [
-        "com.apple.", "com.google.", "com.microsoft.", "com.github.facebook.", "com.adobe.",
-        "com.dropbox.", "com.spotify.", "com.docker.", "com.jetbrains.", "homebrew.",
-        "org.mozilla.", "us.zoom.",
-    ]
-
     public static let userDomain = "gui/\(getuid())"
 
     public var agentsDirectory: URL
+    /// Only jobs whose label starts with this are listed.
+    public var labelPrefix: String
     /// Returns `launchctl print` output for a label.
     public var printJob: @Sendable (String) -> String
 
-    public init(agentsDirectory: URL, printJob: @escaping @Sendable (String) -> String) {
+    public init(agentsDirectory: URL, labelPrefix: String, printJob: @escaping @Sendable (String) -> String) {
         self.agentsDirectory = agentsDirectory
+        self.labelPrefix = labelPrefix
         self.printJob = printJob
-    }
-
-    public static func isHidden(_ label: String) -> Bool {
-        hiddenPrefixes.contains { label.hasPrefix($0) }
     }
 
     public func load() -> [Job] {
@@ -129,7 +121,7 @@ public struct JobLoader: Sendable {
         guard let data = try? Data(contentsOf: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
               let label = plist["Label"] as? String,
-              !Self.isHidden(label)
+              label.hasPrefix(labelPrefix)
         else { return nil }
         return Job(
             label: label,
