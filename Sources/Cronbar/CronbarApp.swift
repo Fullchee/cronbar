@@ -1,3 +1,6 @@
+import CronbarCore
+import Foundation
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -15,5 +18,9 @@ internal struct CronbarApp: App {
                 Image(systemName: "clock.arrow.circlepath")
             }
         }
+    }
+
+    internal init() {
+        try? OpenAtLoginDefault.apply(defaults: .standard) { try SMAppService.mainApp.register() }
     }
 }
