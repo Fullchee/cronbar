@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="128" alt="Cronbar icon: a clock inside a loop arrow">
+
 # Cronbar
 
 A macOS menu bar app for your launchd jobs. It lists the jobs in `~/Library/LaunchAgents` with their schedule, load state and last exit code.
@@ -13,7 +15,7 @@ Needs macOS 14 or later, on an Apple silicon or Intel Mac.
    - **macOS 15 or later**: click **Done** on the warning. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to "Cronbar was blocked". Enter your password, then click **Open Anyway** again.
    - **macOS 14**: right-click **Cronbar.app** in Applications, choose **Open**, then click **Open**.
 5. Look for the clock icon in the menu bar. Cronbar has no window or Dock icon.
-6. Optional: click the clock and tick **Open at Login** so it starts with your Mac.
+6. Cronbar turns on **Open at Login** the first time it runs, so it starts with your Mac. To stop that, click the clock and untick **Open at Login**.
 
 **Prefer the terminal?** After step 3, run this instead of step 4:
 
@@ -81,6 +83,7 @@ Known agents are hidden: labels starting `com.apple.`, `com.google.`, `homebrew.
 - **Lint**: `swiftlint lint --strict` and `swift format lint --strict -r Sources Tests Package.swift`. Pre-commit runs both on staged files.
 - **Run**: `swift run Cronbar`
 - **Build the app**: `scripts/build-app.sh 1.2.3` writes `dist/Cronbar.app` and `dist/Cronbar.zip`.
+- **Icon**: `scripts/make-icon.swift` draws `assets/icon.png`. The build script turns it into the app icon.
 - **Release**: push a `v*` tag. GitHub Actions tests, builds and publishes the zip.
 
 `CronbarCore` holds the parsing and is fully tested. The `Cronbar` target is the SwiftUI menu.
