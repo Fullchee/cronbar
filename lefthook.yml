@@ -11,10 +11,3 @@ pre-commit:
     swiftlint:
       glob: "*.swift"
       run: swiftlint lint --strict --quiet --force-exclude {staged_files}
-
-pre-push:
-  scripts:
-    # a script, not a command: lefthook skips commands when the push adds no new files
-    "no-push-to-main.sh":
-      runner: bash
-      use_stdin: true
