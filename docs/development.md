@@ -1,6 +1,6 @@
 # Develop Cronbar
 
-- **Setup**: `brew install swiftlint lefthook`, then `lefthook install`. `swift format` ships with Xcode.
+- **Setup**: `brew install swiftlint lefthook`, then `lefthook install` and `mise install`. `swift format` ships with Xcode.
 - **Tests**: `swift test`. Warnings fail the build.
 - **Format**: `swift format -i -r Sources Tests Package.swift`
 - **Lint**: `swiftlint lint --strict` and `swift format lint --strict -r Sources Tests Package.swift`. Pre-commit runs both on staged files.

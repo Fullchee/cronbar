@@ -1,0 +1,3 @@
+[tools]
+# Tracks tasks in backlog/; see docs/agents/issue-tracker.md.
+"npm:backlog.md" = "2.0.6"
